@@ -43,6 +43,18 @@ class OrderServiceTest {
     }
 
     @Test
+    void failedSaveDoesNotPublishOrderCreated() {
+        when(userClient.getUser(1L)).thenReturn(GetUserReply.newBuilder().setId(1).build());
+        when(repository.save(any(Order.class))).thenThrow(new IllegalStateException("save failed"));
+
+        assertThrows(IllegalStateException.class,
+                () -> service.create(new CreateOrderRequest(1L, new BigDecimal("49.99"))));
+
+        verify(repository).save(any(Order.class));
+        verifyNoInteractions(publisher);
+    }
+
+    @Test
     void unknownUserSavesNothingAndPublishesNothing() {
         when(userClient.getUser(2L)).thenThrow(new UserNotFoundException(2L));
 

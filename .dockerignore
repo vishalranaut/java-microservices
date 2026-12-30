@@ -1,3 +1,8 @@
 **/target
 .git
 .idea
+**/.env
+**/.env.*
+**/*.key
+**/*.p12
+**/*.jks
